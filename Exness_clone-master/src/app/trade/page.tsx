@@ -35,7 +35,7 @@ export default function TradePage() {
   const [timeframe, setTimeframe] = useState('M1')
   const [activeTab, setActiveTab] = useState('positions')
   const [authMode, setAuthMode] = useState<'login'|'register'>('login')
-  const [loginForm, setLoginForm] = useState({ login: '', email: '', password: '', server: '', broker: '' })
+  const [loginForm, setLoginForm] = useState({ identity: '', password: '', server: '', broker: '' })
   const [registerForm, setRegisterForm] = useState({ name: '', email: '', password: '', confirm: '', phone: '', country: '' })
   const [authError, setAuthError] = useState('')
   const [authToken, setAuthToken] = useState('')
@@ -309,12 +309,13 @@ export default function TradePage() {
   const handleLogin = async () => {
     setAuthError('')
     try {
+      const isEmail = loginForm.identity.includes('@')
       const res = await fetch(`${API_URL}/api/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          login: loginForm.login || undefined,
-          email: loginForm.email || undefined,
+          login: isEmail ? undefined : loginForm.identity || undefined,
+          email: isEmail ? loginForm.identity : undefined,
           password: loginForm.password,
         })
       })
@@ -465,15 +466,8 @@ export default function TradePage() {
                 <div>
                   <label className="text-xs text-gray-400 mb-1 block">Account ID or Email</label>
                   <input type="text" className="w-full bg-[#0d1117] border border-gray-700 rounded px-3 py-2 text-sm"
-                    value={loginForm.login}
-                    onChange={e => {
-                      const val = e.target.value
-                      if (val.includes('@')) {
-                        setLoginForm({ ...loginForm, login: '', email: val })
-                      } else {
-                        setLoginForm({ ...loginForm, login: val, email: '' })
-                      }
-                    }}
+                    value={loginForm.identity}
+                    onChange={e => setLoginForm({ ...loginForm, identity: e.target.value })}
                     placeholder="e.g. 100001 or you@email.com" />
                 </div>
 
