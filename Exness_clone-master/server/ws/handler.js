@@ -276,7 +276,7 @@ class WSHandler {
 
   handleOpenPosition(client, msg) {
     if (!this.requireAuth(client)) return;
-    const result = this.trading.openPosition(client.login, msg);
+    const result = this.trading.openPosition(client.login, { ...msg, type: msg.action || msg.type });
     if (result.error) {
       this.send(client.ws, { type: 'trade_error', message: result.error });
     } else {
@@ -306,7 +306,7 @@ class WSHandler {
 
   handlePlaceOrder(client, msg) {
     if (!this.requireAuth(client)) return;
-    const result = this.trading.placePendingOrder(client.login, msg);
+    const result = this.trading.placePendingOrder(client.login, { ...msg, type: msg.orderType || msg.type });
     if (result.error) {
       this.send(client.ws, { type: 'trade_error', message: result.error });
     } else {

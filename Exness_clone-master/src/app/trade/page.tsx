@@ -4,8 +4,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import logo from '@/app/utils/logo.svg'
 
-const WS_URL = process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:4000/ws'
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
+const WS_URL = process.env.NEXT_PUBLIC_WS_URL
+  || (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
+    ? `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/ws`
+    : 'ws://localhost:4000/ws')
+const API_URL = process.env.NEXT_PUBLIC_API_URL
+  || (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
+    ? window.location.origin
+    : 'http://localhost:4000')
 
 type Tick = { symbol: string; bid: number; ask: number; spread: number; digits: number; time: number }
 type Position = { id: number; symbol: string; type: string; volume: number; openPrice: number; currentPrice: number; sl: number; tp: number; profit: number; swap: number; commission: number; openTime: number }
@@ -35,7 +41,7 @@ export default function TradePage() {
   const [authToken, setAuthToken] = useState('')
   const [userName, setUserName] = useState('')
   const [orderForm, setOrderForm] = useState({ volume: '0.01', sl: '', tp: '' })
-  const [pendingForm, setPendingForm] = useState({ type: 'buy_limit', volume: '0.01', price: '', sl: '', tp: '' })
+  const [pendingForm, setPendingForm] = useState({ orderType: 'buy_limit', volume: '0.01', price: '', sl: '', tp: '' })
   const [logs, setLogs] = useState<string[]>([])
   const [brokers, setBrokers] = useState<any[]>([])
   const [showDeposit, setShowDeposit] = useState(false)
@@ -383,11 +389,11 @@ export default function TradePage() {
   }
 
   const handleBuy = () => {
-    send({ type: 'open_position', symbol: selectedSymbol, type: 'buy', ...orderForm })
+    send({ ...orderForm, type: 'open_position', symbol: selectedSymbol, action: 'buy' })
   }
 
   const handleSell = () => {
-    send({ type: 'open_position', symbol: selectedSymbol, type: 'sell', ...orderForm })
+    send({ ...orderForm, type: 'open_position', symbol: selectedSymbol, action: 'sell' })
   }
 
   const handleClosePosition = (id: number) => {
@@ -395,7 +401,7 @@ export default function TradePage() {
   }
 
   const handlePlaceOrder = () => {
-    send({ type: 'place_order', symbol: selectedSymbol, ...pendingForm })
+    send({ ...pendingForm, type: 'place_order', symbol: selectedSymbol })
   }
 
   const handleCancelOrder = (id: number) => {
@@ -737,7 +743,7 @@ export default function TradePage() {
             <div className="border-t border-gray-800 pt-3">
               <div className="text-xs font-bold text-gray-400 mb-2">PENDING ORDER</div>
               <div className="space-y-2">
-                <select value={pendingForm.type} onChange={e => setPendingForm({...pendingForm, type: e.target.value})}
+                <select value={pendingForm.orderType} onChange={e => setPendingForm({...pendingForm, orderType: e.target.value})}
                   className="w-full bg-[#0d1117] border border-gray-700 rounded px-2 py-1.5 text-sm">
                   <option value="buy_limit">Buy Limit</option>
                   <option value="sell_limit">Sell Limit</option>

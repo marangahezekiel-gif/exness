@@ -1,5 +1,6 @@
 require('dotenv').config();
 const http = require('http');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const { WebSocketServer } = require('ws');
@@ -16,6 +17,10 @@ app.use(cors({
   credentials: true
 }));
 app.use(express.json());
+
+// ── Serve static frontend build ──
+const frontendPath = path.join(__dirname, '..', 'out');
+app.use(express.static(frontendPath));
 
 // ── Health check ──
 app.get('/', (req, res) => {
